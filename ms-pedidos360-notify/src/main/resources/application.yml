@@ -1,0 +1,10 @@
+spring:
+  application: { name: ms-pedidos360-notify }
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:pedidos}
+    password: ${SPRING_RABBITMQ_PASSWORD:pedidos}
+    listener.simple.acknowledge-mode: manual
+    listener.simple.default-requeue-rejected: false
+server: { port: ${SERVER_PORT:8083} }

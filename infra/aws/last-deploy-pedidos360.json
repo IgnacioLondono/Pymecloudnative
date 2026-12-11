@@ -1,0 +1,20 @@
+﻿{
+  "PREFIX": "pedidos360",
+  "FRONT_URL": "https://main.d27rlvpt0f16d3.amplifyapp.com",
+  "AMPLIFY_APP_ID": "d27rlvpt0f16d3",
+  "API_URL": "https://fsvn4ccdw2.execute-api.us-east-1.amazonaws.com",
+  "API_ID": "fsvn4ccdw2",
+  "POOL_ID": "us-east-1_GHQmiFHBP",
+  "CLIENT_ID": "3jik5fqq72uualqo5bitgb0fs3",
+  "ISSUER": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_GHQmiFHBP",
+  "COGNITO_HOSTED": "https://hospital2216-064111607801.auth.us-east-1.amazoncognito.com",
+  "USER": "demo@hospital.local",
+  "PASS": "<demo-password>",
+  "KAFKA_UI": "http://54.167.58.223:8080",
+  "RABBIT_N1": "http://3.81.211.103:15672",
+  "RABBIT_N2": "http://54.91.144.184:15672",
+  "RABBIT_USER": "hospital",
+  "RABBIT_PASS": "<rabbit-password>",
+  "LAMBDA_BFF": "pedidos360-bff",
+  "NOTE": "Cognito, API GW JWT, Amplify, ECS Rabbit 2 nodos, Kafka UI Fargate. Compose local RF=3 en pedidos360/infra."
+}

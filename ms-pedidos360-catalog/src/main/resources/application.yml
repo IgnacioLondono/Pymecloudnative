@@ -1,0 +1,10 @@
+spring:
+  application: { name: ms-pedidos360-catalog }
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:catalog;DB_CLOSE_DELAY=-1}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa: { hibernate: { ddl-auto: update }, database-platform: ${SPRING_JPA_DATABASE_PLATFORM:org.hibernate.dialect.H2Dialect} }
+server: { port: ${SERVER_PORT:8082} }
+security: { jwt: { enabled: ${SECURITY_JWT_ENABLED:false} } }
+cognito: { issuer-uri: ${COGNITO_ISSUER_URI:https://cognito-idp.us-east-1.amazonaws.com/us-east-1_aL1iynjqv} }

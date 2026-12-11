@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: ms-pedidos360-orders
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:orders;DB_CLOSE_DELAY=-1}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: ${SPRING_JPA_DATABASE_PLATFORM:org.hibernate.dialect.H2Dialect}
+  h2:
+    console:
+      enabled: true
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:pedidos}
+    password: ${SPRING_RABBITMQ_PASSWORD:pedidos}
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:29092,localhost:29093,localhost:29094}
+server:
+  port: ${SERVER_PORT:8081}
+security:
+  jwt:
+    enabled: ${SECURITY_JWT_ENABLED:false}
+cognito:
+  issuer-uri: ${COGNITO_ISSUER_URI:https://cognito-idp.us-east-1.amazonaws.com/us-east-1_aL1iynjqv}
+pedidos:
+  messaging:
+    enabled: ${MESSAGING_ENABLED:true}
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+    topic-events: orders.events
+    topic-audit: audit.timeline

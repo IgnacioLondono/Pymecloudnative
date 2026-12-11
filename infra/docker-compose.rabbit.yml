@@ -1,0 +1,59 @@
+# Clúster RabbitMQ EP5: 2 nodos con management
+services:
+  rabbitmq1:
+    image: rabbitmq:3.13-management
+    container_name: pedidos360_rabbitmq1
+    hostname: rabbitmq1
+    environment:
+      RABBITMQ_DEFAULT_USER: pedidos
+      RABBITMQ_DEFAULT_PASS: pedidos
+      RABBITMQ_ERLANG_COOKIE: Pedidos360Cookie
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - rabbitmq1_data:/var/lib/rabbitmq
+    networks:
+      - pedidos360_net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  rabbitmq2:
+    image: rabbitmq:3.13-management
+    container_name: pedidos360_rabbitmq2
+    hostname: rabbitmq2
+    environment:
+      RABBITMQ_DEFAULT_USER: pedidos
+      RABBITMQ_DEFAULT_PASS: pedidos
+      RABBITMQ_ERLANG_COOKIE: Pedidos360Cookie
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    volumes:
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - rabbitmq2_data:/var/lib/rabbitmq
+    networks:
+      - pedidos360_net
+    depends_on:
+      rabbitmq1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+volumes:
+  rabbitmq1_data:
+  rabbitmq2_data:
+
+networks:
+  pedidos360_net:
+    name: pedidos360_net
+    driver: bridge

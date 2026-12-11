@@ -1,0 +1,119 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pedidos360_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pedidos360
+      MYSQL_USER: pedidos
+      MYSQL_PASSWORD: pedidos
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - pedidos360_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  orders:
+    build: ../ms-pedidos360-orders
+    container_name: pedidos360_orders
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pedidos360?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: pedidos
+      SPRING_DATASOURCE_PASSWORD: pedidos
+      SPRING_RABBITMQ_HOST: rabbitmq1
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      MESSAGING_ENABLED: "true"
+      KAFKA_ENABLED: "true"
+      SECURITY_JWT_ENABLED: "false"
+      SERVER_PORT: "8081"
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pedidos360_net
+
+  catalog:
+    build: ../ms-pedidos360-catalog
+    container_name: pedidos360_catalog
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pedidos360?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: pedidos
+      SPRING_DATASOURCE_PASSWORD: pedidos
+      SECURITY_JWT_ENABLED: "false"
+      SERVER_PORT: "8082"
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pedidos360_net
+
+  notify:
+    build: ../ms-pedidos360-notify
+    container_name: pedidos360_notify
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq1
+      MESSAGING_ENABLED: "true"
+      SECURITY_JWT_ENABLED: "false"
+      SERVER_PORT: "8083"
+    ports:
+      - "8083:8083"
+    networks:
+      - pedidos360_net
+
+  report:
+    build: ../ms-pedidos360-report
+    container_name: pedidos360_report
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      SECURITY_JWT_ENABLED: "false"
+      SERVER_PORT: "8084"
+    ports:
+      - "8084:8084"
+    networks:
+      - pedidos360_net
+
+  audit:
+    build: ../ms-pedidos360-audit
+    container_name: pedidos360_audit
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      SECURITY_JWT_ENABLED: "false"
+      SERVER_PORT: "8085"
+    ports:
+      - "8085:8085"
+    networks:
+      - pedidos360_net
+
+  bff:
+    build: ../ms-pedidos360-bff
+    container_name: pedidos360_bff
+    environment:
+      ORDERS_URL: http://orders:8081
+      CATALOG_URL: http://catalog:8082
+      REPORT_URL: http://report:8084
+      AUDIT_URL: http://audit:8085
+      SECURITY_JWT_ENABLED: "false"
+      SERVER_PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on: [orders, catalog, report, audit]
+    networks:
+      - pedidos360_net
+
+networks:
+  pedidos360_net:
+    name: pedidos360_net
+    external: true
+
+volumes:
+  mysql_data:

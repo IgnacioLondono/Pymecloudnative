@@ -1,0 +1,11 @@
+{
+  "name": "pedidos360-demo-api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "kafkajs": "^2.2.4"
+  }
+}

@@ -1,0 +1,40 @@
+services:
+  demo-api:
+    image: node:22-alpine
+    container_name: pedidos360_demo_api
+    working_dir: /app
+    volumes:
+      - ../demo-api:/app
+    command: sh -c "npm i && node server.js"
+    environment:
+      PORT: "8080"
+      RABBIT_URL: amqp://pedidos:pedidos@rabbitmq1:5672
+      KAFKA_BROKERS: kafka1:9092,kafka2:9092,kafka3:9092
+    ports:
+      - "8080:8080"
+    networks:
+      - pedidos360_net
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-alpine
+    container_name: pedidos360_frontend
+    working_dir: /app
+    volumes:
+      - ../frontend-pedidos360:/app
+    command: sh -c "npm i && npm run dev -- --host 0.0.0.0 --port 5173"
+    environment:
+      VITE_API_URL: http://localhost:8080
+      VITE_AUTH_DISABLED: "true"
+    ports:
+      - "5173:5173"
+    networks:
+      - pedidos360_net
+    depends_on:
+      - demo-api
+    restart: unless-stopped
+
+networks:
+  pedidos360_net:
+    name: pedidos360_net
+    external: true
