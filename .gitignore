@@ -22,8 +22,3 @@ credentials*
 .DS_Store
 Thumbs.db
 *.iml
-
-# Tooling local
-.cursor/
-.grok/
-AGENTS.md
